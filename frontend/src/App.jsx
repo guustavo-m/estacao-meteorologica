@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
+import SensorCard from "./components/SensorCard";
+import SensorChart from "./components/SensorChart";
+import AirQualityStatus from "./components/AirQualityStatus";
 
 const socket = io("http://localhost:3001");
 
@@ -8,6 +11,8 @@ export default function App() {
   const [temperatura, setTemperatura] = useState("--");
   const [umidade, setUmidade] = useState("--");
   const [mq135, setMq135] = useState("--");
+
+  const [historico, setHistorico] = useState([]);
 
   const [online, setOnline] = useState(false);
 
@@ -43,7 +48,7 @@ export default function App() {
 
     socket.on("sensorData", (data) => {
 
-      console.log("Dado recebido:", data);
+      const valor = Number(data.valor);
 
       if (data.topic === "estacao/temperatura") {
 
@@ -63,6 +68,71 @@ export default function App() {
 
       }
 
+      // =================================
+      // HISTÓRICO
+      // =================================
+
+      setHistorico((anterior) => {
+
+        const agora = new Date();
+
+        const hora = agora.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        const ultimo = anterior[anterior.length - 1];
+
+        // Se ainda estamos no mesmo segundo,
+        // atualizamos o ponto existente.
+
+        if (ultimo && ultimo.hora === hora) {
+
+          const atualizado = {
+            ...ultimo,
+          };
+
+          if (data.topic === "estacao/temperatura") {
+            atualizado.temperatura = valor;
+          }
+
+          if (data.topic === "estacao/umidade") {
+            atualizado.umidade = valor;
+          }
+
+          if (data.topic === "estacao/mq135") {
+            atualizado.mq135 = valor;
+          }
+
+          return [...anterior.slice(0, -1), atualizado];
+        }
+
+        // Criar novo ponto
+
+        const novoPonto = {
+          hora,
+          temperatura: null,
+          umidade: null,
+          mq135: null,
+        };
+
+        if (data.topic === "estacao/temperatura") {
+          novoPonto.temperatura = valor;
+        }
+
+        if (data.topic === "estacao/umidade") {
+          novoPonto.umidade = valor;
+        }
+
+        if (data.topic === "estacao/mq135") {
+          novoPonto.mq135 = valor;
+        }
+
+        return [...anterior, novoPonto].slice(-30);
+
+      });
+
     });
 
     // =================================
@@ -78,6 +148,18 @@ export default function App() {
     };
 
   }, []);
+
+  const numeroMQ135 = Number(mq135);
+
+  let statusMQ135 = "Normal";
+
+  if (numeroMQ135 >= 1200 && numeroMQ135 < 2500) {
+    statusMQ135 = "Atenção";
+  }
+
+  if (numeroMQ135 >= 2500) {
+    statusMQ135 = "Alerta";
+  }
 
   return (
 
@@ -133,87 +215,63 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-6 py-10">
 
-        <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
 
-          {/* TEMPERATURA */}
+            <SensorCard
+              icon="🌡️"
+              title="Temperatura"
+              sensor="DHT11"
+              value={temperatura}
+              unit="°C"
+            />
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <SensorCard
+              icon="💧"
+              title="Umidade"
+              sensor="DHT11"
+              value={umidade}
+              unit="%"
+            />
 
-            <div className="flex items-center justify-between">
-
-              <span className="text-4xl">
-                🌡️
-              </span>
-
-              <span className="text-sm text-slate-400">
-                DHT11
-              </span>
-
-            </div>
-
-            <p className="mt-6 text-sm text-slate-400">
-              Temperatura
-            </p>
-
-            <p className="mt-2 text-4xl font-bold">
-              {temperatura} °C
-            </p>
-
-          </div>
-
-          {/* UMIDADE */}
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-
-            <div className="flex items-center justify-between">
-
-              <span className="text-4xl">
-                💧
-              </span>
-
-              <span className="text-sm text-slate-400">
-                DHT11
-              </span>
-
-            </div>
-
-            <p className="mt-6 text-sm text-slate-400">
-              Umidade
-            </p>
-
-            <p className="mt-2 text-4xl font-bold">
-              {umidade} %
-            </p>
+            <SensorCard
+              icon="🫧"
+              title="Qualidade do ar"
+              sensor="MQ135"
+              value={mq135}
+              unit=""
+              status={statusMQ135}
+            />
 
           </div>
 
-          {/* MQ135 */}
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-
-            <div className="flex items-center justify-between">
-
-              <span className="text-4xl">
-                🫧
-              </span>
-
-              <span className="text-sm text-slate-400">
-                MQ135
-              </span>
-
-            </div>
-
-            <p className="mt-6 text-sm text-slate-400">
-              Qualidade do ar
-            </p>
-
-            <p className="mt-2 text-4xl font-bold">
-              {mq135}
-            </p>
-
+          <div className="mt-6">
+            <AirQualityStatus value={mq135} />
           </div>
 
-        </div>
+          <div className="mt-8 grid gap-6">
+
+            <SensorChart
+              title="Temperatura"
+              data={historico}
+              dataKey="temperatura"
+              unit="°C"
+            />
+
+            <SensorChart
+              title="Umidade"
+              data={historico}
+              dataKey="umidade"
+              unit="%"
+            />
+
+            <SensorChart
+              title="MQ135"
+              data={historico}
+              dataKey="mq135"
+              unit=""
+            />
+
+          </div>
 
         {/* STATUS */}
 
