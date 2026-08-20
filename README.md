@@ -1,8 +1,8 @@
-# Estação Meteorológica
+# 🌤️ Estação Meteorológica
 
 Este projeto é uma aplicação de monitoramento climático em tempo real, composta por um backend em Node.js e um frontend em React. O sistema recebe dados de sensores via MQTT, envia esses dados em tempo real para o cliente e exibe as informações em uma interface web moderna.
 
-## Visão geral
+## 🔎 Visão geral
 
 A solução foi pensada para acompanhar em tempo real:
 
@@ -16,7 +16,7 @@ A arquitetura utiliza:
 - broker MQTT para receber dados dos sensores
 - frontend React com Vite para exibir os dados em uma interface amigável
 
-## Estrutura do projeto
+## 📁 Estrutura do projeto
 
 ```text
 estacao-meteorologica/
@@ -37,7 +37,7 @@ estacao-meteorologica/
 └── .gitignore
 ```
 
-## Tecnologias utilizadas
+## 🛠️ Tecnologias utilizadas
 
 ### Backend
 - Node.js
@@ -50,7 +50,7 @@ estacao-meteorologica/
 - Tailwind CSS
 - Socket.IO Client
 
-## Como funciona
+## ⚙️ Como funciona
 
 1. O backend conecta-se a um broker MQTT.
 2. Os sensores publicam dados nos tópicos:
@@ -60,14 +60,14 @@ estacao-meteorologica/
 3. O servidor Node.js recebe estas mensagens e as envia para o frontend via Socket.IO.
 4. A interface em React atualiza automaticamente os valores exibidos na tela.
 
-## Requisitos
+## ✅ Requisitos
 
 - Node.js 18 ou superior
 - npm ou yarn
 - broker MQTT disponível (ex.: Mosquitto)
 - navegador moderno
 
-## Instalação
+## 📦 Instalação
 
 ### 1. Clone o repositório
 
@@ -90,7 +90,7 @@ cd ../frontend
 npm install
 ```
 
-## Execução
+## ▶️ Execução
 
 ### Backend
 
@@ -120,7 +120,7 @@ A aplicação será iniciada em modo de desenvolvimento e geralmente estará dis
 http://localhost:5173
 ```
 
-## Configuração do MQTT
+## 📡 Configuração do MQTT
 
 O backend está configurado para conectar a um broker em:
 
@@ -130,22 +130,22 @@ mqtt://192.168.16.19:1883
 
 Se o endereço do broker for diferente no seu ambiente, ajuste a variável `MQTT_SERVER` no arquivo `backend/server.js`.
 
-## Funcionalidades
+## ✨ Funcionalidades
 
 - conexão em tempo real com o backend
 - visualização de temperatura, umidade e qualidade do ar
 - indicador de status online/offline
 - interface responsiva para monitoramento imediato
 
-## Observações
+## 📝 Observações
 
 Este projeto pode ser usado tanto com sensores físicos reais quanto com dados simulados, o que facilita testes em ambiente local.
 
-## Licença
+## 📄 Licença
 
 Este projeto está sob a licença ISC.
 
-## Autor e Professores - SENAI SP
+## 👨‍🎓 Autor e Professores - SENAI SP
 
 <b>Feito por :</b> Gustavo Millamonte<br>
 <b>Data :</b> 20/08/2026<br>
