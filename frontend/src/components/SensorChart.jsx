@@ -17,19 +17,36 @@ export default function SensorChart({
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold">
-          {title}
-        </h2>
+      {/* CABEÇALHO */}
 
-        <p className="text-sm text-slate-500">
-          Histórico em tempo real
-        </p>
+      <div className="mb-6 flex items-center justify-between">
+
+        <div>
+
+          <h2 className="text-xl font-semibold">
+            {title}
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Histórico em tempo real
+          </p>
+
+        </div>
+
+        <div className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-400">
+          Últimas 30 leituras
+        </div>
+
       </div>
 
-      <div className="h-72 w-full">
+      {/* GRÁFICO */}
 
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-80 w-full">
+
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
 
           <LineChart data={data}>
 
@@ -41,10 +58,12 @@ export default function SensorChart({
             <XAxis
               dataKey="hora"
               stroke="#64748b"
+              tick={{ fontSize: 12 }}
             />
 
             <YAxis
               stroke="#64748b"
+              tick={{ fontSize: 12 }}
             />
 
             <Tooltip
@@ -63,9 +82,11 @@ export default function SensorChart({
             <Line
               type="monotone"
               dataKey={dataKey}
+              stroke="#38bdf8"
               strokeWidth={3}
               dot={false}
               activeDot={{ r: 5 }}
+              connectNulls
             />
 
           </LineChart>

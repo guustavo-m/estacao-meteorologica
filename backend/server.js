@@ -5,7 +5,7 @@ const { Server } = require("socket.io");
 // CONFIGURAÇÕES
 // =================================
 
-const MQTT_SERVER = "mqtt://192.168.16.19:1883";
+const MQTT_SERVER = "mqtt://192.168.1.44:1883";
 
 const MQTT_TOPICS = [
   "estacao/temperatura",

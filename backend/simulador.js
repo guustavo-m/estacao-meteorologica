@@ -5,7 +5,7 @@ console.log("SIMULADOR MQTT");
 console.log("=================================");
 console.log("Iniciando...");
 
-const MQTT_SERVER = "mqtt://192.168.16.19:1883";
+const MQTT_SERVER = "mqtt://192.168.1.44:1883";
 
 console.log("Servidor MQTT:", MQTT_SERVER);
 console.log("Tentando conectar...");

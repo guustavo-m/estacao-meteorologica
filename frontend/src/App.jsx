@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 import SensorCard from "./components/SensorCard";
 import SensorChart from "./components/SensorChart";
 import AirQualityStatus from "./components/AirQualityStatus";
+import SystemStatus from "./components/SystemStatus";
 
 const socket = io("http://localhost:3001");
 
@@ -11,10 +12,14 @@ export default function App() {
   const [temperatura, setTemperatura] = useState("--");
   const [umidade, setUmidade] = useState("--");
   const [mq135, setMq135] = useState("--");
+  const [sensorSelecionado, setSensorSelecionado] = useState("temperatura");
 
   const [historico, setHistorico] = useState([]);
 
   const [online, setOnline] = useState(false);
+
+  const [leituras, setLeituras] = useState(0);
+  const [ultimaAtualizacao, setUltimaAtualizacao] = useState("");
 
   useEffect(() => {
 
@@ -47,6 +52,20 @@ export default function App() {
     // =================================
 
     socket.on("sensorData", (data) => {
+
+      console.log("Dado recebido:", data);
+
+      setLeituras((anterior) => anterior + 1);
+
+      const agora = new Date();
+
+      setUltimaAtualizacao(
+        agora.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
 
       const valor = Number(data.valor);
 
@@ -161,6 +180,30 @@ export default function App() {
     statusMQ135 = "Alerta";
   }
 
+  const configuracoesGrafico = {
+
+    temperatura: {
+      titulo: "Temperatura",
+      chave: "temperatura",
+      unidade: "°C",
+    },
+
+    umidade: {
+      titulo: "Umidade",
+      chave: "umidade",
+      unidade: "%",
+    },
+
+    mq135: {
+      titulo: "Leitura MQ135",
+      chave: "mq135",
+      unidade: "",
+    },
+
+  };
+
+  const graficoAtual = configuracoesGrafico[sensorSelecionado];
+
   return (
 
     <div className="min-h-screen bg-slate-950 text-white">
@@ -245,31 +288,102 @@ export default function App() {
           </div>
 
           <div className="mt-6">
+            <SystemStatus
+              online={online}
+              leituras={leituras}
+              ultimaAtualizacao={ultimaAtualizacao}
+            />
+          </div>
+
+          <div className="mt-6">
             <AirQualityStatus value={mq135} />
           </div>
 
           <div className="mt-8 grid gap-6">
 
-            <SensorChart
-              title="Temperatura"
-              data={historico}
-              dataKey="temperatura"
-              unit="°C"
-            />
+            <div className="mt-8">
 
-            <SensorChart
-              title="Umidade"
-              data={historico}
-              dataKey="umidade"
-              unit="%"
-            />
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
-            <SensorChart
-              title="MQ135"
-              data={historico}
-              dataKey="mq135"
-              unit=""
-            />
+                {/* CABEÇALHO */}
+
+                <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+
+                  <div>
+
+                    <h2 className="text-xl font-semibold">
+                      Histórico dos sensores
+                    </h2>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      Acompanhe as últimas leituras em tempo real
+                    </p>
+
+                  </div>
+
+                  {/* BOTÕES */}
+
+                  <div className="flex flex-wrap gap-2">
+
+                    <button
+                      onClick={() =>
+                        setSensorSelecionado("temperatura")
+                      }
+                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                        sensorSelecionado === "temperatura"
+                          ? "bg-sky-500 text-white"
+                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                      }`}
+                    >
+                      🌡️ Temperatura
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        setSensorSelecionado("umidade")
+                      }
+                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                        sensorSelecionado === "umidade"
+                          ? "bg-sky-500 text-white"
+                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                      }`}
+                    >
+                      💧 Umidade
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        setSensorSelecionado("mq135")
+                      }
+                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                        sensorSelecionado === "mq135"
+                          ? "bg-sky-500 text-white"
+                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                      }`}
+                    >
+                      🫧 MQ135
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* GRÁFICO */}
+
+              <div className="mt-4">
+
+                <SensorChart
+                  title={graficoAtual.titulo}
+                  data={historico}
+                  dataKey={graficoAtual.chave}
+                  unit={graficoAtual.unidade}
+                />
+
+              </div>
+
+            </div>
 
           </div>
 
