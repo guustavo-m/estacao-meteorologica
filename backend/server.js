@@ -1,5 +1,7 @@
 const mqtt = require("mqtt");
 const { Server } = require("socket.io");
+const fs = require("fs");
+const path = require("path");
 
 // =================================
 // CONFIGURAÇÕES
@@ -12,6 +14,15 @@ const MQTT_TOPICS = [
   "estacao/umidade",
   "estacao/mq135",
 ];
+
+// =================================
+// ARQUIVO DOS EVENTOS
+// =================================
+
+const ARQUIVO_EVENTOS = path.join(
+  __dirname,
+  "eventos.json"
+);
 
 // =================================
 // MQTT
@@ -61,8 +72,8 @@ const LIMITES = {
   },
 
   mq135: {
-    atencao: 2500,
-    alerta: 3500,
+    atencao: 400,
+    alerta: 800,
   },
 };
 
@@ -114,6 +125,32 @@ function statusMQ135(valor) {
 }
 
 // =================================
+// STATUS GERAL DA ESTAÇÃO
+// =================================
+
+function calcularStatusGeral(status) {
+  // Se algum sensor estiver em alerta
+  if (
+    status.temperatura === "alerta" ||
+    status.umidade === "alerta" ||
+    status.mq135 === "alerta"
+  ) {
+    return "alerta";
+  }
+
+  // Se algum sensor estiver em atenção
+  if (
+    status.temperatura === "atencao" ||
+    status.umidade === "atencao" ||
+    status.mq135 === "atencao"
+  ) {
+    return "atencao";
+  }
+
+  return "normal";
+}
+
+// =================================
 // HISTÓRICO
 // =================================
 
@@ -122,13 +159,91 @@ let historico = [];
 const LIMITE_HISTORICO = 100;
 
 // =================================
-// STATUS ANTERIOR
+// EVENTOS
 // =================================
 
-// IMPORTANTE:
-// fica FORA do recebimento MQTT
-// para conseguirmos comparar
-// uma leitura com a anterior.
+let eventosSalvos = [];
+
+const LIMITE_EVENTOS = 100;
+
+// =================================
+// CARREGAR EVENTOS DO ARQUIVO
+// =================================
+
+function carregarEventos() {
+  try {
+    if (!fs.existsSync(ARQUIVO_EVENTOS)) {
+      fs.writeFileSync(
+        ARQUIVO_EVENTOS,
+        JSON.stringify([], null, 2)
+      );
+
+      console.log("Arquivo eventos.json criado.");
+
+      return [];
+    }
+
+    const arquivo = fs.readFileSync(
+      ARQUIVO_EVENTOS,
+      "utf8"
+    );
+
+    const dados = JSON.parse(arquivo);
+
+    if (Array.isArray(dados)) {
+      console.log(
+        `Eventos carregados: ${dados.length}`
+      );
+
+      return dados;
+    }
+
+    return [];
+
+  } catch (erro) {
+    console.log(
+      "Erro ao carregar eventos:"
+    );
+
+    console.log(erro.message);
+
+    return [];
+  }
+}
+
+// =================================
+// SALVAR EVENTOS NO ARQUIVO
+// =================================
+
+function salvarEventos() {
+  try {
+    fs.writeFileSync(
+      ARQUIVO_EVENTOS,
+      JSON.stringify(
+        eventosSalvos,
+        null,
+        2
+      )
+    );
+
+  } catch (erro) {
+    console.log(
+      "Erro ao salvar eventos:"
+    );
+
+    console.log(erro.message);
+  }
+}
+
+// =================================
+// INICIALIZAR EVENTOS
+// =================================
+
+eventosSalvos = carregarEventos();
+
+// =================================
+// STATUS ANTERIOR
+// =================================
 
 let statusAnterior = {
   temperatura: "normal",
@@ -148,13 +263,20 @@ mqttClient.on("connect", () => {
   console.log();
 
   MQTT_TOPICS.forEach((topic) => {
-    mqttClient.subscribe(topic, (error) => {
-      if (error) {
-        console.log(`Erro ao assinar: ${topic}`);
-      } else {
-        console.log(`Inscrito em: ${topic}`);
+    mqttClient.subscribe(
+      topic,
+      (error) => {
+        if (error) {
+          console.log(
+            `Erro ao assinar: ${topic}`
+          );
+        } else {
+          console.log(
+            `Inscrito em: ${topic}`
+          );
+        }
       }
-    });
+    );
   });
 });
 
@@ -171,243 +293,390 @@ mqttClient.on("error", (error) => {
 // RECEBER MQTT
 // =================================
 
-mqttClient.on("message", (topic, message) => {
-  const valor = message.toString();
+mqttClient.on(
+  "message",
+  (topic, message) => {
 
-  console.log(`${topic}: ${valor}`);
+    const valor = message.toString();
 
-  // =================================
-  // IDENTIFICAR O SENSOR
-  // =================================
+    console.log(
+      `${topic}: ${valor}`
+    );
 
-  if (topic === "estacao/temperatura") {
-    leituraAtual.temperatura = Number(valor);
-  }
+    // =================================
+    // IDENTIFICAR O SENSOR
+    // =================================
 
-  if (topic === "estacao/umidade") {
-    leituraAtual.umidade = Number(valor);
-  }
-
-  if (topic === "estacao/mq135") {
-    leituraAtual.mq135 = Number(valor);
-  }
-
-  // =================================
-  // VERIFICAR SE TEMOS OS 3 DADOS
-  // =================================
-
-  const leituraCompleta =
-    leituraAtual.temperatura !== null &&
-    leituraAtual.umidade !== null &&
-    leituraAtual.mq135 !== null;
-
-  if (!leituraCompleta) {
-    return;
-  }
-
-  // =================================
-  // NOVA LEITURA
-  // =================================
-
-  numeroLeitura++;
-
-  const agora = new Date();
-
-  // =================================
-  // CALCULAR STATUS
-  // =================================
-
-  const statusAtual = {
-    temperatura: statusTemperatura(
-      leituraAtual.temperatura
-    ),
-
-    umidade: statusUmidade(
-      leituraAtual.umidade
-    ),
-
-    mq135: statusMQ135(
-      leituraAtual.mq135
-    ),
-  };
-
-  // =================================
-  // CRIAR LEITURA
-  // =================================
-
-  const leitura = {
-    id: numeroLeitura,
-
-    temperatura: leituraAtual.temperatura,
-
-    umidade: leituraAtual.umidade,
-
-    mq135: leituraAtual.mq135,
-
-    hora: agora.toLocaleTimeString("pt-BR"),
-
-    timestamp: agora.getTime(),
-
-    status: statusAtual,
-  };
-
-  // =================================
-  // SALVAR NO HISTÓRICO
-  // =================================
-
-  historico.push(leitura);
-
-  if (historico.length > LIMITE_HISTORICO) {
-    historico.shift();
-  }
-
-  // =================================
-  // DETECTAR EVENTOS
-  // =================================
-
-  const eventos = [];
-
-  Object.keys(statusAtual).forEach((sensor) => {
-    const atual = statusAtual[sensor];
-    const anterior = statusAnterior[sensor];
-
-    if (atual !== anterior) {
-      eventos.push({
-        sensor,
-        anterior,
-        atual,
-        hora: leitura.hora,
-        timestamp: leitura.timestamp,
-        leituraId: leitura.id,
-      });
+    if (
+      topic === "estacao/temperatura"
+    ) {
+      leituraAtual.temperatura =
+        Number(valor);
     }
-  });
 
-  // =================================
-  // ATUALIZAR STATUS ANTERIOR
-  // =================================
+    if (
+      topic === "estacao/umidade"
+    ) {
+      leituraAtual.umidade =
+        Number(valor);
+    }
 
-  statusAnterior = {
-    ...statusAtual,
-  };
+    if (
+      topic === "estacao/mq135"
+    ) {
+      leituraAtual.mq135 =
+        Number(valor);
+    }
 
-  // =================================
-  // MOSTRAR NO TERMINAL
-  // =================================
+    // =================================
+    // VERIFICAR LEITURA COMPLETA
+    // =================================
 
-  console.log();
+    const leituraCompleta =
+      leituraAtual.temperatura !== null &&
+      leituraAtual.umidade !== null &&
+      leituraAtual.mq135 !== null;
 
-  console.log(
-    "----------- LEITURA COMPLETA -----------"
-  );
+    if (!leituraCompleta) {
+      return;
+    }
 
-  console.log(
-    `Leitura #${leitura.id}`
-  );
+    // =================================
+    // NOVA LEITURA
+    // =================================
 
-  console.log(
-    `Temperatura: ${leitura.temperatura} °C`
-  );
+    numeroLeitura++;
 
-  console.log(
-    `Umidade: ${leitura.umidade} %`
-  );
+    const agora = new Date();
 
-  console.log(
-    `MQ135: ${leitura.mq135}`
-  );
+    // =================================
+    // CALCULAR STATUS
+    // =================================
 
-  console.log(
-    `Horário: ${leitura.hora}`
-  );
+    const statusAtual = {
+      temperatura:
+        statusTemperatura(
+          leituraAtual.temperatura
+        ),
 
-  console.log();
+      umidade:
+        statusUmidade(
+          leituraAtual.umidade
+        ),
 
-  console.log("STATUS:");
+      mq135:
+        statusMQ135(
+          leituraAtual.mq135
+        ),
+    };
 
-  console.log(
-    `Temperatura: ${statusAtual.temperatura}`
-  );
+    // =================================
+    // STATUS GERAL
+    // =================================
 
-  console.log(
-    `Umidade: ${statusAtual.umidade}`
-  );
+    const statusGeral =
+      calcularStatusGeral(
+        statusAtual
+      );
 
-  console.log(
-    `MQ135: ${statusAtual.mq135}`
-  );
+    // =================================
+    // CRIAR LEITURA
+    // =================================
 
-  // =================================
-  // MOSTRAR EVENTOS
-  // =================================
+    const leitura = {
+      id: numeroLeitura,
 
-  if (eventos.length > 0) {
+      temperatura:
+        leituraAtual.temperatura,
+
+      umidade:
+        leituraAtual.umidade,
+
+      mq135:
+        leituraAtual.mq135,
+
+      hora:
+        agora.toLocaleTimeString(
+          "pt-BR"
+        ),
+
+      timestamp:
+        agora.getTime(),
+
+      status:
+        statusAtual,
+
+      statusGeral:
+        statusGeral,
+    };
+
+    // =================================
+    // SALVAR NO HISTÓRICO
+    // =================================
+
+    historico.push(leitura);
+
+    if (
+      historico.length >
+      LIMITE_HISTORICO
+    ) {
+      historico.shift();
+    }
+
+    // =================================
+    // DETECTAR EVENTOS
+    // =================================
+
+    const novosEventos = [];
+
+    Object.keys(statusAtual).forEach(
+      (sensor) => {
+
+        const atual =
+          statusAtual[sensor];
+
+        const anterior =
+          statusAnterior[sensor];
+
+        if (atual !== anterior) {
+
+          const evento = {
+            sensor: sensor,
+
+            anterior: anterior,
+
+            atual: atual,
+
+            hora: leitura.hora,
+
+            timestamp:
+              leitura.timestamp,
+
+            leituraId:
+              leitura.id,
+          };
+
+          novosEventos.push(evento);
+
+        }
+      }
+    );
+
+    // =================================
+    // SALVAR NOVOS EVENTOS
+    // =================================
+
+    if (novosEventos.length > 0) {
+
+      eventosSalvos.push(
+        ...novosEventos
+      );
+
+      // Mantém somente os 100
+      // eventos mais recentes
+
+      if (
+        eventosSalvos.length >
+        LIMITE_EVENTOS
+      ) {
+
+        eventosSalvos =
+          eventosSalvos.slice(
+            -LIMITE_EVENTOS
+          );
+      }
+
+      // Salvar no eventos.json
+
+      salvarEventos();
+
+    }
+
+    // =================================
+    // ATUALIZAR STATUS ANTERIOR
+    // =================================
+
+    statusAnterior = {
+      ...statusAtual,
+    };
+
+    // =================================
+    // MOSTRAR NO TERMINAL
+    // =================================
+
     console.log();
 
-    console.log("EVENTOS:");
+    console.log(
+      "----------- LEITURA COMPLETA -----------"
+    );
 
-    eventos.forEach((evento) => {
-      console.log(
-        `${evento.sensor}: ${evento.anterior} -> ${evento.atual}`
+    console.log(
+      `Leitura #${leitura.id}`
+    );
+
+    console.log(
+      `Temperatura: ${leitura.temperatura} °C`
+    );
+
+    console.log(
+      `Umidade: ${leitura.umidade} %`
+    );
+
+    console.log(
+      `MQ135: ${leitura.mq135}`
+    );
+
+    console.log(
+      `Horário: ${leitura.hora}`
+    );
+
+    console.log();
+
+    console.log("STATUS:");
+
+    console.log(
+      `Temperatura: ${statusAtual.temperatura}`
+    );
+
+    console.log(
+      `Umidade: ${statusAtual.umidade}`
+    );
+
+    console.log(
+      `MQ135: ${statusAtual.mq135}`
+    );
+
+    console.log(
+      `Status geral: ${statusGeral}`
+    );
+
+    // =================================
+    // MOSTRAR EVENTOS
+    // =================================
+
+    if (
+      novosEventos.length > 0
+    ) {
+
+      console.log();
+
+      console.log("EVENTOS:");
+
+      novosEventos.forEach(
+        (evento) => {
+
+          console.log(
+            `${evento.sensor}: ${evento.anterior} -> ${evento.atual}`
+          );
+
+        }
       );
-    });
+    }
+
+    console.log(
+      "----------------------------------------"
+    );
+
+    console.log();
+
+    // =================================
+    // ENVIAR LEITURA PARA O REACT
+    // =================================
+
+    io.emit(
+      "sensorData",
+      leitura
+    );
+
+    // =================================
+    // ENVIAR STATUS GERAL
+    // =================================
+
+    io.emit(
+      "statusGeral",
+      {
+        status: statusGeral,
+
+        hora: leitura.hora,
+
+        timestamp:
+          leitura.timestamp,
+      }
+    );
+
+    // =================================
+    // ENVIAR EVENTOS NOVOS
+    // =================================
+
+    novosEventos.forEach(
+      (evento) => {
+
+        io.emit(
+          "sensorEvent",
+          evento
+        );
+
+      }
+    );
+
+    // =================================
+    // RESETAR LEITURA
+    // =================================
+
+    leituraAtual = {
+      temperatura: null,
+      umidade: null,
+      mq135: null,
+    };
   }
-
-  console.log(
-    "----------------------------------------"
-  );
-
-  console.log();
-
-  // =================================
-  // ENVIAR LEITURA PARA O REACT
-  // =================================
-
-  io.emit("sensorData", leitura);
-
-  // =================================
-  // ENVIAR EVENTOS PARA O REACT
-  // =================================
-
-  eventos.forEach((evento) => {
-    io.emit("sensorEvent", evento);
-  });
-
-  // =================================
-  // RESETAR LEITURA ATUAL
-  // =================================
-
-  leituraAtual = {
-    temperatura: null,
-    umidade: null,
-    mq135: null,
-  };
-});
+);
 
 // =================================
 // SOCKET.IO
 // =================================
 
-io.on("connection", (socket) => {
-  console.log("Frontend conectado!");
+io.on(
+  "connection",
+  (socket) => {
 
-  // =================================
-  // ENVIAR HISTÓRICO
-  // =================================
+    console.log(
+      "Frontend conectado!"
+    );
 
-  socket.emit(
-    "historicoInicial",
-    historico
-  );
+    // =================================
+    // ENVIAR HISTÓRICO
+    // =================================
 
-  // =================================
-  // DESCONEXÃO
-  // =================================
+    socket.emit(
+      "historicoInicial",
+      historico
+    );
 
-  socket.on("disconnect", () => {
-    console.log("Frontend desconectado!");
-  });
-});
+    // =================================
+    // ENVIAR EVENTOS SALVOS
+    // =================================
+
+    socket.emit(
+      "eventosIniciais",
+      eventosSalvos
+    );
+
+    // =================================
+    // DESCONEXÃO
+    // =================================
+
+    socket.on(
+      "disconnect",
+      () => {
+
+        console.log(
+          "Frontend desconectado!"
+        );
+
+      }
+    );
+  }
+);
 
 // =================================
 // SERVIDOR
@@ -419,4 +688,8 @@ console.log(
 
 console.log(
   "Socket.IO: porta 3001"
+);
+
+console.log(
+  `Eventos salvos: ${eventosSalvos.length}`
 );

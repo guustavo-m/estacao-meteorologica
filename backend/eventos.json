@@ -1,0 +1,802 @@
+[
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:58:55",
+    "timestamp": 1787342335537,
+    "leituraId": 2677
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:58:55",
+    "timestamp": 1787342335537,
+    "leituraId": 2677
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:01",
+    "timestamp": 1787342341563,
+    "leituraId": 2680
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:01",
+    "timestamp": 1787342341563,
+    "leituraId": 2680
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:01",
+    "timestamp": 1787342341563,
+    "leituraId": 2680
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:03",
+    "timestamp": 1787342343566,
+    "leituraId": 2681
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:03",
+    "timestamp": 1787342343566,
+    "leituraId": 2681
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:03",
+    "timestamp": 1787342343566,
+    "leituraId": 2681
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:11",
+    "timestamp": 1787342351585,
+    "leituraId": 2685
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:11",
+    "timestamp": 1787342351585,
+    "leituraId": 2685
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:11",
+    "timestamp": 1787342351585,
+    "leituraId": 2685
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:15",
+    "timestamp": 1787342355599,
+    "leituraId": 2687
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:15",
+    "timestamp": 1787342355599,
+    "leituraId": 2687
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:15",
+    "timestamp": 1787342355599,
+    "leituraId": 2687
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "16:59:29",
+    "timestamp": 1787342369636,
+    "leituraId": 2694
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:29",
+    "timestamp": 1787342369636,
+    "leituraId": 2694
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "16:59:29",
+    "timestamp": 1787342369636,
+    "leituraId": 2694
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "16:59:31",
+    "timestamp": 1787342371650,
+    "leituraId": 2695
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:31",
+    "timestamp": 1787342371650,
+    "leituraId": 2695
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "16:59:31",
+    "timestamp": 1787342371650,
+    "leituraId": 2695
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:33",
+    "timestamp": 1787342373663,
+    "leituraId": 2696
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:33",
+    "timestamp": 1787342373663,
+    "leituraId": 2696
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:33",
+    "timestamp": 1787342373663,
+    "leituraId": 2696
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:39",
+    "timestamp": 1787342379694,
+    "leituraId": 2699
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:39",
+    "timestamp": 1787342379694,
+    "leituraId": 2699
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:39",
+    "timestamp": 1787342379694,
+    "leituraId": 2699
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:47",
+    "timestamp": 1787342387719,
+    "leituraId": 2703
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:47",
+    "timestamp": 1787342387719,
+    "leituraId": 2703
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:47",
+    "timestamp": 1787342387719,
+    "leituraId": 2703
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:49",
+    "timestamp": 1787342389727,
+    "leituraId": 2704
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:49",
+    "timestamp": 1787342389727,
+    "leituraId": 2704
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:49",
+    "timestamp": 1787342389727,
+    "leituraId": 2704
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "16:59:51",
+    "timestamp": 1787342391740,
+    "leituraId": 2705
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:51",
+    "timestamp": 1787342391740,
+    "leituraId": 2705
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "16:59:51",
+    "timestamp": 1787342391740,
+    "leituraId": 2705
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "atencao",
+    "hora": "16:59:53",
+    "timestamp": 1787342393746,
+    "leituraId": 2706
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "atencao",
+    "hora": "16:59:53",
+    "timestamp": 1787342393746,
+    "leituraId": 2706
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:55",
+    "timestamp": 1787342395758,
+    "leituraId": 2707
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:55",
+    "timestamp": 1787342395758,
+    "leituraId": 2707
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "16:59:55",
+    "timestamp": 1787342395758,
+    "leituraId": 2707
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:57",
+    "timestamp": 1787342397789,
+    "leituraId": 2708
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:57",
+    "timestamp": 1787342397789,
+    "leituraId": 2708
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "16:59:57",
+    "timestamp": 1787342397789,
+    "leituraId": 2708
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:01",
+    "timestamp": 1787342401795,
+    "leituraId": 2710
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:01",
+    "timestamp": 1787342401795,
+    "leituraId": 2710
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:01",
+    "timestamp": 1787342401795,
+    "leituraId": 2710
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:05",
+    "timestamp": 1787342405816,
+    "leituraId": 2712
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:05",
+    "timestamp": 1787342405816,
+    "leituraId": 2712
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:05",
+    "timestamp": 1787342405816,
+    "leituraId": 2712
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "alerta",
+    "hora": "17:00:07",
+    "timestamp": 1787342407818,
+    "leituraId": 2713
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "alerta",
+    "hora": "17:00:07",
+    "timestamp": 1787342407818,
+    "leituraId": 2713
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:09",
+    "timestamp": 1787342409862,
+    "leituraId": 2714
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:09",
+    "timestamp": 1787342409862,
+    "leituraId": 2714
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:09",
+    "timestamp": 1787342409862,
+    "leituraId": 2714
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:11",
+    "timestamp": 1787342411863,
+    "leituraId": 2715
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:11",
+    "timestamp": 1787342411863,
+    "leituraId": 2715
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:11",
+    "timestamp": 1787342411863,
+    "leituraId": 2715
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:15",
+    "timestamp": 1787342415886,
+    "leituraId": 2717
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:15",
+    "timestamp": 1787342415886,
+    "leituraId": 2717
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:15",
+    "timestamp": 1787342415886,
+    "leituraId": 2717
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:21",
+    "timestamp": 1787342421928,
+    "leituraId": 2720
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:21",
+    "timestamp": 1787342421928,
+    "leituraId": 2720
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:21",
+    "timestamp": 1787342421928,
+    "leituraId": 2720
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:23",
+    "timestamp": 1787342423917,
+    "leituraId": 2721
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:23",
+    "timestamp": 1787342423917,
+    "leituraId": 2721
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:23",
+    "timestamp": 1787342423917,
+    "leituraId": 2721
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "17:00:27",
+    "timestamp": 1787342427944,
+    "leituraId": 2723
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:27",
+    "timestamp": 1787342427944,
+    "leituraId": 2723
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "17:00:27",
+    "timestamp": 1787342427944,
+    "leituraId": 2723
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:29",
+    "timestamp": 1787342429954,
+    "leituraId": 2724
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:29",
+    "timestamp": 1787342429954,
+    "leituraId": 2724
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:29",
+    "timestamp": 1787342429954,
+    "leituraId": 2724
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:33",
+    "timestamp": 1787342433972,
+    "leituraId": 2726
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:33",
+    "timestamp": 1787342433972,
+    "leituraId": 2726
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:33",
+    "timestamp": 1787342433972,
+    "leituraId": 2726
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:35",
+    "timestamp": 1787342435979,
+    "leituraId": 2727
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:35",
+    "timestamp": 1787342435979,
+    "leituraId": 2727
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:35",
+    "timestamp": 1787342435979,
+    "leituraId": 2727
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "17:00:42",
+    "timestamp": 1787342442003,
+    "leituraId": 2730
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:42",
+    "timestamp": 1787342442003,
+    "leituraId": 2730
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "alerta",
+    "hora": "17:00:42",
+    "timestamp": 1787342442003,
+    "leituraId": 2730
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:44",
+    "timestamp": 1787342444008,
+    "leituraId": 2731
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:00:44",
+    "timestamp": 1787342444008,
+    "leituraId": 2731
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "normal",
+    "hora": "17:00:44",
+    "timestamp": 1787342444008,
+    "leituraId": 2731
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:54",
+    "timestamp": 1787342454055,
+    "leituraId": 2736
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:54",
+    "timestamp": 1787342454055,
+    "leituraId": 2736
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:00:54",
+    "timestamp": 1787342454055,
+    "leituraId": 2736
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "alerta",
+    "hora": "17:00:56",
+    "timestamp": 1787342456051,
+    "leituraId": 2737
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "alerta",
+    "hora": "17:00:56",
+    "timestamp": 1787342456051,
+    "leituraId": 2737
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "alerta",
+    "atual": "atencao",
+    "hora": "17:01:00",
+    "timestamp": 1787342460059,
+    "leituraId": 2739
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "alerta",
+    "atual": "atencao",
+    "hora": "17:01:00",
+    "timestamp": 1787342460059,
+    "leituraId": 2739
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:04",
+    "timestamp": 1787342464077,
+    "leituraId": 2741
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:04",
+    "timestamp": 1787342464077,
+    "leituraId": 2741
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:04",
+    "timestamp": 1787342464077,
+    "leituraId": 2741
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:01:12",
+    "timestamp": 1787342472097,
+    "leituraId": 2745
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:01:12",
+    "timestamp": 1787342472097,
+    "leituraId": 2745
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "normal",
+    "atual": "atencao",
+    "hora": "17:01:12",
+    "timestamp": 1787342472097,
+    "leituraId": 2745
+  },
+  {
+    "sensor": "temperatura",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:14",
+    "timestamp": 1787342474110,
+    "leituraId": 2746
+  },
+  {
+    "sensor": "umidade",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:14",
+    "timestamp": 1787342474110,
+    "leituraId": 2746
+  },
+  {
+    "sensor": "mq135",
+    "anterior": "atencao",
+    "atual": "normal",
+    "hora": "17:01:14",
+    "timestamp": 1787342474110,
+    "leituraId": 2746
+  }
+]

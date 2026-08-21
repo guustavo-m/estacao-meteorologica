@@ -9,234 +9,215 @@ const MQTT_SERVER = "mqtt://192.168.1.44:1883";
 const INTERVALO = 2000;
 
 // =================================
-// CENÁRIOS
-// =================================
-
-const cenarios = [
-  {
-    nome: "NORMAL",
-    temperatura: () => 25 + Math.random() * 2,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 150 + Math.floor(Math.random() * 40),
-  },
-
-  {
-    nome: "ATENÇÃO - TEMPERATURA",
-    temperatura: () => 30 + Math.random() * 4,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 150 + Math.floor(Math.random() * 40),
-  },
-
-  {
-    nome: "ALERTA - TEMPERATURA",
-    temperatura: () => 35 + Math.random() * 4,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 150 + Math.floor(Math.random() * 40),
-  },
-
-  {
-    nome: "ATENÇÃO - UMIDADE",
-    temperatura: () => 25 + Math.random() * 2,
-    umidade: () => 20 + Math.random() * 8,
-    mq135: () => 150 + Math.floor(Math.random() * 40),
-  },
-
-  {
-    nome: "ATENÇÃO - MQ135",
-    temperatura: () => 25 + Math.random() * 2,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 2500 + Math.floor(Math.random() * 500),
-  },
-
-  {
-    nome: "ALERTA - MQ135",
-    temperatura: () => 25 + Math.random() * 2,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 3500 + Math.floor(Math.random() * 500),
-  },
-
-  {
-    nome: "NORMALIZAÇÃO",
-    temperatura: () => 25 + Math.random() * 2,
-    umidade: () => 40 + Math.random() * 5,
-    mq135: () => 150 + Math.floor(Math.random() * 40),
-  },
-];
-
-// =================================
-// CONFIGURAÇÃO DO CICLO
-// =================================
-
-// Quantas leituras cada cenário terá
-
-const LEITURAS_POR_CENARIO = 5;
-
-let indiceCenario = 0;
-let leituraCenario = 0;
-
-// =================================
-// MQTT
+// CONECTAR MQTT
 // =================================
 
 console.log("=================================");
-console.log("       SIMULADOR MQTT");
+console.log("        SIMULADOR MQTT");
 console.log("=================================");
-console.log();
-
+console.log("Iniciando...");
 console.log("Servidor MQTT:", MQTT_SERVER);
-console.log("Intervalo:", INTERVALO, "ms");
-console.log();
-
 console.log("Tentando conectar...");
 
 const mqttClient = mqtt.connect(MQTT_SERVER);
 
 // =================================
-// CONEXÃO MQTT
+// GERAR NÚMERO ALEATÓRIO
+// =================================
+
+function aleatorio(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function aleatorioInteiro(min, max) {
+    return Math.floor(
+        Math.random() * (max - min + 1) + min
+    );
+}
+
+// =================================
+// GERAR SIMULAÇÃO
+// =================================
+
+function gerarSimulacao() {
+
+    // Escolhe aleatoriamente uma situação
+    const numero = Math.random();
+
+    let situacao;
+
+    let temperatura;
+    let umidade;
+    let mq135;
+
+    // =================================
+    // 🟢 NORMAL
+    // =================================
+
+    if (numero < 0.60) {
+
+        situacao = "NORMAL";
+
+        temperatura = aleatorio(23, 29);
+        umidade = aleatorio(40, 60);
+        mq135 = aleatorioInteiro(150, 399);
+
+    }
+
+    // =================================
+    // 🟡 ATENÇÃO
+    // =================================
+
+    else if (numero < 0.85) {
+
+        situacao = "ATENÇÃO";
+
+        temperatura = aleatorio(30, 34);
+        umidade = aleatorio(25, 29);
+        mq135 = aleatorioInteiro(400, 799);
+
+    }
+
+    // =================================
+    // 🔴 ALERTA
+    // =================================
+
+    else {
+
+        situacao = "ALERTA";
+
+        temperatura = aleatorio(35, 40);
+        umidade = aleatorio(20, 24);
+        mq135 = aleatorioInteiro(800, 1200);
+
+    }
+
+    // =================================
+    // FORMATAR
+    // =================================
+
+    temperatura = Number(
+        temperatura.toFixed(2)
+    );
+
+    umidade = Number(
+        umidade.toFixed(2)
+    );
+
+    // =================================
+    // MOSTRAR NO TERMINAL
+    // =================================
+
+    console.log();
+    console.log("=================================");
+    console.log("        NOVA SIMULAÇÃO");
+    console.log("=================================");
+
+    if (situacao === "NORMAL") {
+        console.log("🟢 Condição: NORMAL");
+    }
+
+    if (situacao === "ATENÇÃO") {
+        console.log("🟡 Condição: ATENÇÃO");
+    }
+
+    if (situacao === "ALERTA") {
+        console.log("🔴 Condição: ALERTA");
+    }
+
+    console.log();
+
+    console.log(
+        `Temperatura: ${temperatura} °C`
+    );
+
+    console.log(
+        `Umidade: ${umidade} %`
+    );
+
+    console.log(
+        `MQ135: ${mq135}`
+    );
+
+    console.log();
+    console.log("Publicando MQTT...");
+
+    // =================================
+    // PUBLICAR TEMPERATURA
+    // =================================
+
+    mqttClient.publish(
+        "estacao/temperatura",
+        temperatura.toString()
+    );
+
+    console.log(
+        "✓ estacao/temperatura"
+    );
+
+    // =================================
+    // PUBLICAR UMIDADE
+    // =================================
+
+    mqttClient.publish(
+        "estacao/umidade",
+        umidade.toString()
+    );
+
+    console.log(
+        "✓ estacao/umidade"
+    );
+
+    // =================================
+    // PUBLICAR MQ135
+    // =================================
+
+    mqttClient.publish(
+        "estacao/mq135",
+        mq135.toString()
+    );
+
+    console.log(
+        "✓ estacao/mq135"
+    );
+}
+
+// =================================
+// MQTT CONECTADO
 // =================================
 
 mqttClient.on("connect", () => {
-  console.log();
-  console.log("MQTT conectado!");
-  console.log();
-  console.log("Iniciando simulacao...");
-  console.log();
 
-  console.log(
-    "Cenario atual:",
-    cenarios[indiceCenario].nome
-  );
+    console.log();
+    console.log("=================================");
+    console.log("MQTT conectado!");
+    console.log("=================================");
 
-  console.log();
+    console.log(
+        `Simulação a cada ${INTERVALO / 1000} segundos.`
+    );
 
-  iniciarSimulacao();
+    console.log();
+
+    // Primeira leitura
+    gerarSimulacao();
+
+    // Continuar simulando
+    setInterval(
+        gerarSimulacao,
+        INTERVALO
+    );
+
 });
-
-// =================================
-// SIMULAÇÃO
-// =================================
-
-function iniciarSimulacao() {
-  setInterval(() => {
-    const cenario = cenarios[indiceCenario];
-
-    // ===============================
-    // GERAR DADOS
-    // ===============================
-
-    const temperatura =
-      cenario.temperatura().toFixed(2);
-
-    const umidade =
-      cenario.umidade().toFixed(2);
-
-    const mq135 =
-      Math.floor(cenario.mq135());
-
-    // ===============================
-    // PUBLICAR TEMPERATURA
-    // ===============================
-
-    mqttClient.publish(
-      "estacao/temperatura",
-      temperatura
-    );
-
-    // ===============================
-    // PUBLICAR UMIDADE
-    // ===============================
-
-    mqttClient.publish(
-      "estacao/umidade",
-      umidade
-    );
-
-    // ===============================
-    // PUBLICAR MQ135
-    // ===============================
-
-    mqttClient.publish(
-      "estacao/mq135",
-      mq135.toString()
-    );
-
-    // ===============================
-    // TERMINAL
-    // ===============================
-
-    console.log(
-      `🌡️ Temperatura: ${temperatura} °C`
-    );
-
-    console.log(
-      `💧 Umidade: ${umidade} %`
-    );
-
-    console.log(
-      `🧪 MQ135: ${mq135}`
-    );
-
-    console.log(
-      `📊 Cenário: ${cenario.nome}`
-    );
-
-    console.log(
-      `Leitura ${leituraCenario + 1}/${LEITURAS_POR_CENARIO}`
-    );
-
-    console.log("---------------------------------");
-
-    // ===============================
-    // CONTADOR DO CENÁRIO
-    // ===============================
-
-    leituraCenario++;
-
-    // ===============================
-    // MUDAR CENÁRIO
-    // ===============================
-
-    if (leituraCenario >= LEITURAS_POR_CENARIO) {
-      leituraCenario = 0;
-
-      indiceCenario++;
-
-      // Voltar para o começo
-      // quando chegar ao final
-
-      if (indiceCenario >= cenarios.length) {
-        indiceCenario = 0;
-      }
-
-      console.log();
-      console.log(
-        "================================="
-      );
-
-      console.log(
-        "MUDANDO CENÁRIO"
-      );
-
-      console.log(
-        cenarios[indiceCenario].nome
-      );
-
-      console.log(
-        "================================="
-      );
-
-      console.log();
-    }
-
-  }, INTERVALO);
-};
 
 // =================================
 // ERRO MQTT
 // =================================
 
 mqttClient.on("error", (erro) => {
-  console.error();
-  console.error("ERRO MQTT:");
-  console.error(erro.message);
+
+    console.error();
+    console.error("❌ ERRO MQTT:");
+    console.error(erro.message);
+
 });

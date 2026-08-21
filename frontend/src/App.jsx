@@ -1,131 +1,239 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
-import SensorCard from "./components/SensorCard";
-import SensorChart from "./components/SensorChart";
+
+import {
+  FiThermometer,
+  FiDroplet,
+  FiWind,
+} from "react-icons/fi";
+
 import AirQualityStatus from "./components/AirQualityStatus";
+import ClimateStatus from "./components/ClimateStatus";
+import EventsSection from "./components/EventsSection";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+import SensorCard from "./components/SensorCard";
+import SensorConnectionStatus from "./components/SensorConnectionStatus";
+import SensorHistory from "./components/SensorHistory";
+import StationStatus from "./components/StationStatus";
 import SystemStatus from "./components/SystemStatus";
+import BackToTop from "./components/BackToTop";
 
 const socket = io("http://localhost:3001");
 
 export default function App() {
-
   const [temperatura, setTemperatura] = useState("--");
   const [umidade, setUmidade] = useState("--");
   const [mq135, setMq135] = useState("--");
-  const [sensorSelecionado, setSensorSelecionado] = useState("temperatura");
+
+  const [sensorSelecionado, setSensorSelecionado] =
+    useState("temperatura");
 
   const [historico, setHistorico] = useState([]);
 
   const [online, setOnline] = useState(false);
-
   const [leituras, setLeituras] = useState(0);
-  const [ultimaAtualizacao, setUltimaAtualizacao] = useState("");
+  const [ultimaAtualizacao, setUltimaAtualizacao] =
+    useState("");
 
   const [eventos, setEventos] = useState([]);
-  const [mostrarTodosEventos, setMostrarTodosEventos] = useState(false);
+
+  const [statusGeral, setStatusGeral] =
+    useState("normal");
+
+  const [statusTemperatura, setStatusTemperatura] =
+    useState("normal");
+
+  const [statusUmidade, setStatusUmidade] =
+    useState("normal");
+
+  const [statusMq135, setStatusMq135] =
+    useState("normal");
 
   useEffect(() => {
-
     // =================================
     // CONECTAR AO NODE
     // =================================
 
     socket.on("connect", () => {
-
-      console.log("Conectado ao servidor!");
+      console.log(
+        "🟢 SOCKET CONECTOU:",
+        socket.id
+      );
 
       setOnline(true);
-
     });
 
     // =================================
     // DESCONECTAR
     // =================================
 
-    socket.on("disconnect", () => {
-
-      console.log("Servidor desconectado!");
+    socket.on("disconnect", (motivo) => {
+      console.log("🔴 SOCKET DESCONECTOU!");
+      console.log("Motivo:", motivo);
 
       setOnline(false);
+    });
 
+    // =================================
+    // HISTÓRICO INICIAL
+    // =================================
+
+    socket.on("historicoInicial", (dados) => {
+      console.log(
+        "Histórico recebido do servidor:",
+        dados
+      );
+
+      if (dados.length > 0) {
+        setHistorico(dados.slice(-30));
+
+        setLeituras(
+          dados[dados.length - 1].id
+        );
+      } else {
+        console.log(
+          "⚠️ Servidor enviou histórico vazio. Mantendo histórico atual."
+        );
+      }
+    });
+
+    // =================================
+    // EVENTOS INICIAIS
+    // =================================
+
+    socket.on("eventosIniciais", (dados) => {
+      console.log("Eventos salvos recebidos:", dados);
+
+      setEventos(dados.slice(0, 100));
     });
 
     // =================================
     // RECEBER DADOS DOS SENSORES
     // =================================
 
-    socket.on("historicoInicial", (dados) => {
-
+    socket.on("sensorData", (data) => {
       console.log(
-        "Histórico recebido do servidor:",
-        dados
+        "Leitura completa recebida:",
+        data
       );
 
-      setHistorico(dados);
+      console.log(
+        "📊 DADO PARA O GRÁFICO:",
+        {
+          temperatura: data.temperatura,
+          umidade: data.umidade,
+          mq135: data.mq135,
+          status: data.status,
+        }
+      );
 
-      if (dados.length > 0) {
-
-        setLeituras(
-          dados[dados.length - 1].id
-        );
-
-      }
-
-    });
-
-    socket.on("sensorData", (data) => {
-
-      console.log("Leitura completa recebida:", data);
-
-      // =================================
-      // DADOS DOS SENSORES
-      // =================================
+      // ================================
+      // DADOS ATUAIS
+      // ================================
 
       setTemperatura(data.temperatura);
       setUmidade(data.umidade);
       setMq135(data.mq135);
 
-      // =================================
-      // CONTADOR DE LEITURAS
-      // =================================
+      // ================================
+      // STATUS
+      // ================================
 
-      setLeituras((anterior) => anterior + 1);
+      if (data.status) {
+        setStatusTemperatura(
+          data.status.temperatura
+        );
 
-      // =================================
-      // ÚLTIMA ATUALIZAÇÃO
-      // =================================
+        setStatusUmidade(
+          data.status.umidade
+        );
+
+        setStatusMq135(
+          data.status.mq135
+        );
+      }
+
+      // ================================
+      // CONTADOR
+      // ================================
+
+      setLeituras(
+        (anterior) => anterior + 1
+      );
+
+      // ================================
+      // ATUALIZAÇÃO
+      // ================================
 
       setUltimaAtualizacao(data.hora);
 
-      // =================================
+      // ================================
       // HISTÓRICO
-      // =================================
+      // ================================
 
       setHistorico((anterior) => {
-
         const novaLeitura = {
           id: data.id,
           hora: data.hora,
-          temperatura: data.temperatura,
-          umidade: data.umidade,
-          mq135: data.mq135,
+          timestamp: data.timestamp,
+
+          temperatura: Number(
+            data.temperatura
+          ),
+
+          umidade: Number(
+            data.umidade
+          ),
+
+          mq135: Number(
+            data.mq135
+          ),
         };
 
         return [
           ...anterior,
           novaLeitura,
-        ].slice(-30);
-
+        ]
+          .filter(
+            (leitura) =>
+              Number.isFinite(
+                leitura.temperatura
+              ) &&
+              Number.isFinite(
+                leitura.umidade
+              ) &&
+              Number.isFinite(
+                leitura.mq135
+              )
+          )
+          .slice(-30);
       });
-
     });
+
+    // =================================
+    // NOVO EVENTO
+    // =================================
 
     socket.on("sensorEvent", (evento) => {
       console.log("🚨 Novo evento:", evento);
 
       setEventos((anterior) => {
-        return [evento, ...anterior].slice(0, 10);
+        return [evento, ...anterior].slice(0, 100);
       });
+    });
+
+    // =================================
+    // STATUS GERAL
+    // =================================
+
+    socket.on("statusGeral", (data) => {
+      console.log(
+        "📡 Status geral:",
+        data
+      );
+
+      setStatusGeral(data.status);
     });
 
     // =================================
@@ -133,449 +241,204 @@ export default function App() {
     // =================================
 
     return () => {
-
       socket.off("connect");
       socket.off("disconnect");
       socket.off("sensorData");
       socket.off("sensorEvent");
-
+      socket.off("statusGeral");
+      socket.off("historicoInicial");
+      socket.off("eventosIniciais");
     };
-
   }, []);
 
-  const numeroMQ135 = Number(mq135);
+  // =================================
+  // FUNÇÃO PARA TEXTO DO STATUS
+  // =================================
 
-  let statusMQ135 = "Normal";
+  const converterStatus = (status) => {
+    if (status === "normal") {
+      return "Normal";
+    }
 
-  if (numeroMQ135 >= 1200 && numeroMQ135 < 2500) {
-    statusMQ135 = "Atenção";
-  }
+    if (status === "atencao") {
+      return "Atenção";
+    }
 
-  if (numeroMQ135 >= 2500) {
-    statusMQ135 = "Alerta";
-  }
-
-  const configuracoesGrafico = {
-
-    temperatura: {
-      titulo: "Temperatura",
-      chave: "temperatura",
-      unidade: "°C",
-    },
-
-    umidade: {
-      titulo: "Umidade",
-      chave: "umidade",
-      unidade: "%",
-    },
-
-    mq135: {
-      titulo: "Leitura MQ135",
-      chave: "mq135",
-      unidade: "",
-    },
-
+    return "Alerta";
   };
 
-  const graficoAtual = configuracoesGrafico[sensorSelecionado];
-
   return (
-
-    <div className="min-h-screen bg-slate-950 text-white">
-
-      {/* HEADER */}
-
-      <header className="border-b border-slate-800 bg-slate-900">
-
-        <div className="mx-auto max-w-6xl px-6 py-6">
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-
-            <div>
-
-              <h1 className="text-3xl font-bold">
-                🌤️ Estação Meteorológica
-              </h1>
-
-              <p className="mt-1 text-slate-400">
-                Monitoramento em tempo real
-              </p>
-
-            </div>
-
-            <div className="flex items-center gap-2">
-
-              <span
-                className={`h-3 w-3 rounded-full ${
-                  online
-                    ? "bg-green-400"
-                    : "bg-red-400"
-                }`}
-              />
-
-              <span className="text-sm text-slate-300">
-
-                {online
-                  ? "Sistema online"
-                  : "Sistema offline"}
-
-              </span>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </header>
-
-      {/* CONTEÚDO */}
-
-      <main className="mx-auto max-w-6xl px-6 py-10">
-
-          <div className="grid gap-6 md:grid-cols-3">
-
-            <SensorCard
-              icon="🌡️"
-              title="Temperatura"
-              sensor="DHT11"
-              value={temperatura}
-              unit="°C"
-            />
-
-            <SensorCard
-              icon="💧"
-              title="Umidade"
-              sensor="DHT11"
-              value={umidade}
-              unit="%"
-            />
-
-            <SensorCard
-              icon="🫧"
-              title="Qualidade do ar"
-              sensor="MQ135"
-              value={mq135}
-              unit=""
-              status={statusMQ135}
-            />
-
-          </div>
-
-          <div className="mt-6">
-            <SystemStatus
-              online={online}
-              leituras={leituras}
-              ultimaAtualizacao={ultimaAtualizacao}
-            />
-          </div>
-
-          <div className="mt-6">
-            <AirQualityStatus value={mq135} />
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-6">
-
-            <div className="mb-5 flex items-center justify-between">
-
-              <div>
-                <h2 className="text-xl font-bold text-white">
-                  Eventos recentes
-                </h2>
-
-                <p className="text-sm text-slate-400">
-                  Alterações detectadas pela estação
-                </p>
-              </div>
-
-              <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
-                {eventos.length} eventos
-              </span>
-
-            </div>
-
-            {eventos.length === 0 ? (
-
-              <div className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
-
-                <p className="text-slate-400">
-                  Nenhum evento detectado
-                </p>
-
-                <p className="mt-1 text-xs text-slate-500">
-                  A estação está funcionando normalmente.
-                </p>
-
-              </div>
-
-            ) : (
-
-              <>
-
-                <div className="space-y-3">
-
-                  {eventos
-                    .slice(0, mostrarTodosEventos ? 10 : 5)
-                    .map((evento, index) => {
-
-                      const sensorNome = {
-                        temperatura: "Temperatura",
-                        umidade: "Umidade",
-                        mq135: "MQ135",
-                      };
-
-                      const statusConfig = {
-                        normal: {
-                          emoji: "🟢",
-                          texto: "Normal",
-                        },
-
-                        atencao: {
-                          emoji: "🟡",
-                          texto: "Atenção",
-                        },
-
-                        alerta: {
-                          emoji: "🔴",
-                          texto: "Alerta",
-                        },
-                      };
-
-                      const status = statusConfig[evento.atual];
-
-                      return (
-
-                        <div
-                          key={`${evento.timestamp}-${evento.sensor}-${index}`}
-                          className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4"
-                        >
-
-                          <div className="flex items-center gap-3">
-
-                            <span className="text-xl">
-                              {status?.emoji}
-                            </span>
-
-                            <div>
-
-                              <p className="font-medium text-white">
-                                {sensorNome[evento.sensor]}
-                              </p>
-
-                              <p className="text-sm text-slate-400">
-                                {statusConfig[evento.anterior]?.texto}
-                                {" → "}
-                                {status?.texto}
-                              </p>
-
-                            </div>
-
-                          </div>
-
-                          <span className="text-xs text-slate-500">
-                            {evento.hora}
-                          </span>
-
-                        </div>
-
-                      );
-
-                    })}
-
-                </div>
-
-                {/* =============================== */}
-                {/* BOTÃO VER MAIS / VER MENOS */}
-                {/* =============================== */}
-
-                {eventos.length > 5 && (
-
-                  <div className="mt-5 flex justify-center">
-
-                    <button
-                      onClick={() =>
-                        setMostrarTodosEventos(
-                          (anterior) => !anterior
-                        )
-                      }
-                      className="rounded-xl border border-slate-700 px-5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-                    >
-
-                      {mostrarTodosEventos
-                        ? "Ver menos"
-                        : "Ver mais"}
-
-                    </button>
-
-                  </div>
-
-                )}
-
-              </>
-
+    <div
+      id="inicio"
+      className="
+        min-h-screen
+        scroll-mt-24
+        bg-slate-50
+        text-slate-900
+        transition-colors
+        dark:bg-slate-950
+        dark:text-white
+      "
+    >
+      {/* =================================
+          HEADER
+      ================================= */}
+
+      <Header />
+
+      {/* =================================
+          CONTEÚDO PRINCIPAL
+      ================================= */}
+
+      <main
+        className="
+          mx-auto
+          max-w-6xl
+          px-6
+          py-10
+        "
+      >
+        {/* =================================
+            SENSORES
+        ================================= */}
+
+        <section
+          id="sensores"
+          className="
+            scroll-mt-24
+            grid
+            gap-6
+            md:grid-cols-3
+          "
+        >
+          {/* TEMPERATURA */}
+
+          <SensorCard
+            icon={<FiThermometer />}
+            title="Temperatura"
+            sensor="DHT11"
+            value={temperatura}
+            unit="°C"
+            status={converterStatus(
+              statusTemperatura
             )}
+          />
 
-          </div>
+          {/* UMIDADE */}
 
-          <div className="mt-8 grid gap-6">
+          <SensorCard
+            icon={<FiDroplet />}
+            title="Umidade"
+            sensor="DHT11"
+            value={umidade}
+            unit="%"
+            status={converterStatus(
+              statusUmidade
+            )}
+          />
 
-            <div className="mt-8">
+          {/* QUALIDADE DO AR */}
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+          <SensorCard
+            icon={<FiWind />}
+            title="Qualidade do ar"
+            sensor="MQ135"
+            value={mq135}
+            unit=""
+            status={converterStatus(
+              statusMq135
+            )}
+          />
+        </section>
 
-                {/* CABEÇALHO */}
+        {/* =================================
+            STATUS DA ESTAÇÃO
+        ================================= */}
 
-                <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-
-                  <div>
-
-                    <h2 className="text-xl font-semibold">
-                      Histórico dos sensores
-                    </h2>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      Acompanhe as últimas leituras em tempo real
-                    </p>
-
-                  </div>
-
-                  {/* BOTÕES */}
-
-                  <div className="flex flex-wrap gap-2">
-
-                    <button
-                      onClick={() =>
-                        setSensorSelecionado("temperatura")
-                      }
-                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        sensorSelecionado === "temperatura"
-                          ? "bg-sky-500 text-white"
-                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
-                      }`}
-                    >
-                      🌡️ Temperatura
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        setSensorSelecionado("umidade")
-                      }
-                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        sensorSelecionado === "umidade"
-                          ? "bg-sky-500 text-white"
-                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
-                      }`}
-                    >
-                      💧 Umidade
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        setSensorSelecionado("mq135")
-                      }
-                      className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                        sensorSelecionado === "mq135"
-                          ? "bg-sky-500 text-white"
-                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
-                      }`}
-                    >
-                      🫧 MQ135
-                    </button>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* GRÁFICO */}
-
-              <div className="mt-4">
-
-                <SensorChart
-                  title={graficoAtual.titulo}
-                  data={historico}
-                  dataKey={graficoAtual.chave}
-                  unit={graficoAtual.unidade}
-                />
-
-              </div>
-
-            </div>
-
-          </div>
-
-        {/* STATUS */}
-
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-
-          <h2 className="text-xl font-semibold">
-            Status dos sensores
-          </h2>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-
-            <StatusSensor
-              nome="DHT11"
-              status={online}
-            />
-
-            <StatusSensor
-              nome="MQ135"
-              status={online}
-            />
-
-            <StatusSensor
-              nome="MQTT"
-              status={online}
-            />
-
-          </div>
-
+        <div className="mt-6">
+          <StationStatus
+            status={statusGeral}
+          />
         </div>
 
-      </main>
+        {/* =================================
+            QUALIDADE DO AR
+        ================================= */}
 
-    </div>
-  );
-}
+        <div className="mt-6">
+          <AirQualityStatus
+            value={mq135}
+            status={statusMq135}
+          />
+        </div>
 
+        {/* =================================
+            CLIMA
+        ================================= */}
 
-// =================================
-// COMPONENTE STATUS
-// =================================
+        <div className="mt-6">
+          <ClimateStatus
+            temperatura={temperatura}
+            umidade={umidade}
+          />
+        </div>
 
-function StatusSensor({ nome, status }) {
+        {/* =================================
+            EVENTOS
+        ================================= */}
 
-  return (
-
-    <div className="flex items-center justify-between rounded-xl bg-slate-800 p-4">
-
-      <span className="text-slate-300">
-        {nome}
-      </span>
-
-      <div className="flex items-center gap-2">
-
-        <span
-          className={`h-2.5 w-2.5 rounded-full ${
-            status
-              ? "bg-green-400"
-              : "bg-red-400"
-          }`}
+        <EventsSection
+          eventos={eventos}
         />
 
-        <span className="text-sm">
+        {/* =================================
+            HISTÓRICO
+        ================================= */}
 
-          {status
-            ? "Online"
-            : "Offline"}
+        <SensorHistory
+          sensorSelecionado={
+            sensorSelecionado
+          }
+          setSensorSelecionado={
+            setSensorSelecionado
+          }
+          historico={historico}
+        />
 
-        </span>
+        {/* =================================
+            STATUS DO SISTEMA
+        ================================= */}
 
-      </div>
+        <div className="mt-6">
+          <SystemStatus
+            online={online}
+            leituras={leituras}
+            ultimaAtualizacao={
+              ultimaAtualizacao
+            }
+          />
+        </div>
 
+        {/* =================================
+            CONEXÃO DOS SENSORES
+        ================================= */}
+
+        <SensorConnectionStatus
+          online={online}
+        />
+      </main>
+
+      {/* =================================
+          FOOTER
+      ================================= */}
+
+      <Footer />
+
+      {/* =================================
+          VOLTAR AO TOPO
+      ================================= */}
+
+      <BackToTop />
     </div>
-
   );
 }
