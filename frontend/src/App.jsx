@@ -51,41 +51,48 @@ export default function App() {
     // RECEBER DADOS DOS SENSORES
     // =================================
 
+    socket.on("historicoInicial", (dados) => {
+
+      console.log(
+        "Histórico recebido do servidor:",
+        dados
+      );
+
+      setHistorico(dados);
+
+      if (dados.length > 0) {
+
+        setLeituras(
+          dados[dados.length - 1].id
+        );
+
+      }
+
+    });
+
     socket.on("sensorData", (data) => {
 
-      console.log("Dado recebido:", data);
+      console.log("Leitura completa recebida:", data);
+
+      // =================================
+      // DADOS DOS SENSORES
+      // =================================
+
+      setTemperatura(data.temperatura);
+      setUmidade(data.umidade);
+      setMq135(data.mq135);
+
+      // =================================
+      // CONTADOR DE LEITURAS
+      // =================================
 
       setLeituras((anterior) => anterior + 1);
 
-      const agora = new Date();
+      // =================================
+      // ÚLTIMA ATUALIZAÇÃO
+      // =================================
 
-      setUltimaAtualizacao(
-        agora.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-      );
-
-      const valor = Number(data.valor);
-
-      if (data.topic === "estacao/temperatura") {
-
-        setTemperatura(data.valor);
-
-      }
-
-      if (data.topic === "estacao/umidade") {
-
-        setUmidade(data.valor);
-
-      }
-
-      if (data.topic === "estacao/mq135") {
-
-        setMq135(data.valor);
-
-      }
+      setUltimaAtualizacao(data.hora);
 
       // =================================
       // HISTÓRICO
@@ -93,62 +100,18 @@ export default function App() {
 
       setHistorico((anterior) => {
 
-        const agora = new Date();
-
-        const hora = agora.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        });
-
-        const ultimo = anterior[anterior.length - 1];
-
-        // Se ainda estamos no mesmo segundo,
-        // atualizamos o ponto existente.
-
-        if (ultimo && ultimo.hora === hora) {
-
-          const atualizado = {
-            ...ultimo,
-          };
-
-          if (data.topic === "estacao/temperatura") {
-            atualizado.temperatura = valor;
-          }
-
-          if (data.topic === "estacao/umidade") {
-            atualizado.umidade = valor;
-          }
-
-          if (data.topic === "estacao/mq135") {
-            atualizado.mq135 = valor;
-          }
-
-          return [...anterior.slice(0, -1), atualizado];
-        }
-
-        // Criar novo ponto
-
-        const novoPonto = {
-          hora,
-          temperatura: null,
-          umidade: null,
-          mq135: null,
+        const novaLeitura = {
+          id: data.id,
+          hora: data.hora,
+          temperatura: data.temperatura,
+          umidade: data.umidade,
+          mq135: data.mq135,
         };
 
-        if (data.topic === "estacao/temperatura") {
-          novoPonto.temperatura = valor;
-        }
-
-        if (data.topic === "estacao/umidade") {
-          novoPonto.umidade = valor;
-        }
-
-        if (data.topic === "estacao/mq135") {
-          novoPonto.mq135 = valor;
-        }
-
-        return [...anterior, novoPonto].slice(-30);
+        return [
+          ...anterior,
+          novaLeitura,
+        ].slice(-30);
 
       });
 
