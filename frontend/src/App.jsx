@@ -21,6 +21,9 @@ export default function App() {
   const [leituras, setLeituras] = useState(0);
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState("");
 
+  const [eventos, setEventos] = useState([]);
+  const [mostrarTodosEventos, setMostrarTodosEventos] = useState(false);
+
   useEffect(() => {
 
     // =================================
@@ -117,6 +120,14 @@ export default function App() {
 
     });
 
+    socket.on("sensorEvent", (evento) => {
+      console.log("🚨 Novo evento:", evento);
+
+      setEventos((anterior) => {
+        return [evento, ...anterior].slice(0, 10);
+      });
+    });
+
     // =================================
     // LIMPAR CONEXÕES
     // =================================
@@ -126,6 +137,7 @@ export default function App() {
       socket.off("connect");
       socket.off("disconnect");
       socket.off("sensorData");
+      socket.off("sensorEvent");
 
     };
 
@@ -260,6 +272,149 @@ export default function App() {
 
           <div className="mt-6">
             <AirQualityStatus value={mq135} />
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-6">
+
+            <div className="mb-5 flex items-center justify-between">
+
+              <div>
+                <h2 className="text-xl font-bold text-white">
+                  Eventos recentes
+                </h2>
+
+                <p className="text-sm text-slate-400">
+                  Alterações detectadas pela estação
+                </p>
+              </div>
+
+              <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
+                {eventos.length} eventos
+              </span>
+
+            </div>
+
+            {eventos.length === 0 ? (
+
+              <div className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
+
+                <p className="text-slate-400">
+                  Nenhum evento detectado
+                </p>
+
+                <p className="mt-1 text-xs text-slate-500">
+                  A estação está funcionando normalmente.
+                </p>
+
+              </div>
+
+            ) : (
+
+              <>
+
+                <div className="space-y-3">
+
+                  {eventos
+                    .slice(0, mostrarTodosEventos ? 10 : 5)
+                    .map((evento, index) => {
+
+                      const sensorNome = {
+                        temperatura: "Temperatura",
+                        umidade: "Umidade",
+                        mq135: "MQ135",
+                      };
+
+                      const statusConfig = {
+                        normal: {
+                          emoji: "🟢",
+                          texto: "Normal",
+                        },
+
+                        atencao: {
+                          emoji: "🟡",
+                          texto: "Atenção",
+                        },
+
+                        alerta: {
+                          emoji: "🔴",
+                          texto: "Alerta",
+                        },
+                      };
+
+                      const status = statusConfig[evento.atual];
+
+                      return (
+
+                        <div
+                          key={`${evento.timestamp}-${evento.sensor}-${index}`}
+                          className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4"
+                        >
+
+                          <div className="flex items-center gap-3">
+
+                            <span className="text-xl">
+                              {status?.emoji}
+                            </span>
+
+                            <div>
+
+                              <p className="font-medium text-white">
+                                {sensorNome[evento.sensor]}
+                              </p>
+
+                              <p className="text-sm text-slate-400">
+                                {statusConfig[evento.anterior]?.texto}
+                                {" → "}
+                                {status?.texto}
+                              </p>
+
+                            </div>
+
+                          </div>
+
+                          <span className="text-xs text-slate-500">
+                            {evento.hora}
+                          </span>
+
+                        </div>
+
+                      );
+
+                    })}
+
+                </div>
+
+                {/* =============================== */}
+                {/* BOTÃO VER MAIS / VER MENOS */}
+                {/* =============================== */}
+
+                {eventos.length > 5 && (
+
+                  <div className="mt-5 flex justify-center">
+
+                    <button
+                      onClick={() =>
+                        setMostrarTodosEventos(
+                          (anterior) => !anterior
+                        )
+                      }
+                      className="rounded-xl border border-slate-700 px-5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    >
+
+                      {mostrarTodosEventos
+                        ? "Ver menos"
+                        : "Ver mais"}
+
+                    </button>
+
+                  </div>
+
+                )}
+
+              </>
+
+            )}
+
           </div>
 
           <div className="mt-8 grid gap-6">
